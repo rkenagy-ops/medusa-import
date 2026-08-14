@@ -1,5 +1,8 @@
 import { ModuleServiceInitializeOptions } from "@medusajs/types"
 import { knex } from "@medusajs/deps/mikro-orm/postgresql"
+import { buildConnectionConfig } from "./build-connection-config"
+
+export { buildConnectionConfig }
 
 type Options = ModuleServiceInitializeOptions["database"]
 
@@ -27,21 +30,14 @@ export function createPgConnection(options: Options) {
   return knex<any, any>({
     client: "pg",
     searchPath: schema,
-    connection: {
-      connectionString: clientUrl,
-      ssl: ssl as any,
-      idle_in_transaction_session_timeout:
-        (driverOptions?.idle_in_transaction_session_timeout as number) ??
-        undefined, // prevent null to be passed
-
-      connectionTimeoutMillis: connectionTimeoutMillis as number, // Fail fast on slow connects
-      keepAlive: keepAlive as boolean, // Prevent connections from being dropped
-      keepAliveInitialDelayMillis: keepAliveInitialDelayMillis as number, // Start keepalive probes after 10s
-      ...(driverOptions?.dynamicPassword ? { password: driverOptions.dynamicPassword } : {}),
-      ...(driverOptions?.expirationChecker
-        ? { expirationChecker: driverOptions.expirationChecker }
-        : {}),
-    },
+    connection: buildConnectionConfig(
+      clientUrl!,
+      ssl,
+      driverOptions,
+      connectionTimeoutMillis as number,
+      keepAlive as boolean,
+      keepAliveInitialDelayMillis as number
+    ),
     pool: {
       propagateCreateError: false, // Don't fail entire pool on one bad connection
       min: (pool?.min as number) ?? 1,
