@@ -29,6 +29,10 @@ medusaIntegrationTestRunner({
         expect(response.data.currencies).toEqual(
           expect.arrayContaining([
             expect.objectContaining({
+              code: "htg",
+              name: "Haitian Gourde",
+            }),
+            expect.objectContaining({
               code: "gmd",
               name: "Gambian Dalasi",
             }),
