@@ -1,3 +1,5 @@
+import { disallowedOrderSortFields } from "../../utils/sort-fields"
+
 // TODO: This is copied over from admin. Scope what fields and relations are allowed for store
 
 export const defaultStoreOrderFields = [
@@ -70,5 +72,6 @@ export const retrieveTransformQueryConfig = {
 
 export const listTransformQueryConfig = {
   defaults: defaultStoreOrderFields,
+  disallowedOrderBy: disallowedOrderSortFields,
   isList: true,
 }
